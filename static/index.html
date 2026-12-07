@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SuaraKita</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#F7F6F2" />
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F0EEE8;
+      --border: #E4E1D9;
+      --text: #25282C;
+      --muted: #6E737B;
+      --accent: #C65A3A;
+      --accent-hover: #AF4B2E;
+      --accent-soft: rgba(198, 90, 58, 0.10);
+      --sage: #2F7A5B;
+      --sage-soft: rgba(47, 122, 91, 0.10);
+      --danger: #C93B3B;
+      --radius: 14px;
+    }
+    body.dark {
+      --bg: #141619;
+      --surface: #1C1F24;
+      --surface-soft: #242830;
+      --border: #2F343E;
+      --text: #ECEEF1;
+      --muted: #989FA9;
+      --accent: #E07454;
+      --accent-hover: #EB8668;
+      --accent-soft: rgba(224, 116, 84, 0.14);
+      --sage: #4CC38A;
+      --sage-soft: rgba(76, 195, 138, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full viewport flex shell — top & bottom NEVER get covered or cut off */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Clean Outline SVG Icons */
+    .ico {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .ico-sm { width: 15px; height: 15px; }
+    .ico-lg { width: 20px; height: 20px; }
+
+    /* Top Header */
+    header {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; line-height: 1.15; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage);
+      white-space: nowrap;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Main Scrollable Content */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+    }
+    .inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding-bottom: 12px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fade 0.16s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .two-col { grid-template-columns: 1fr; }
+      .status-pill { display: none; }
+      main { padding: 14px 14px; }
+    }
+
+    h2 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .subtle { font-size: 12.5px; color: var(--muted); }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger-outline { background: transparent; color: var(--danger); border-color: var(--border); }
+    .btn-danger-outline:hover { border-color: var(--danger); background: rgba(201, 59, 59, 0.08); }
+    .btn-record { background: var(--danger); color: #fff; width: 100%; }
+    .btn-record.recording { animation: recPulse 1.4s infinite; }
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(201, 59, 59, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(201, 59, 59, 0); }
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    /* Empty-voice gentle banner on Tab 1 */
+    .empty-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(198, 90, 58, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Voice bar */
+    .voice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .voice-bar-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 190px; }
+    .voice-bar select { background: var(--surface); padding: 7px 10px; font-size: 13px; }
+
+    /* Compact outline chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    #scriptInput {
+      min-height: 165px;
+      max-height: 280px;
+      resize: vertical;
+      line-height: 1.65;
+      font-size: 14.5px;
+    }
+    .editor-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Progress & Result */
+    .progress-box {
+      display: none;
+      margin-top: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+    }
+    .progress-box.show { display: block; }
+    .progress-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .result-card {
+      display: none;
+      margin-top: 12px;
+      background: var(--sage-soft);
+      border: 1px solid var(--sage);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .result-card.show { display: block; }
+    .result-card audio { width: 100%; margin: 8px 0; height: 36px; }
+
+    /* Sub-tabs & Recorder */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    .sub-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn.active { background: var(--surface); color: var(--text); }
+
+    .guide-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: var(--text);
+      margin-bottom: 12px;
+      max-height: 135px;
+      overflow-y: auto;
+      line-height: 1.65;
+    }
+    .rec-timer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .rec-bar-track {
+      height: 6px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .rec-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--danger);
+      transition: width 0.3s linear;
+    }
+    .consent-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 12px 0;
+      padding: 9px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .consent-box input { margin-top: 3px; accent-color: var(--accent); }
+
+    .list-wrap { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .item-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 12px;
+    }
+    .item-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .item-card audio { width: 100%; height: 32px; margin-top: 8px; }
+
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    @media (max-width: 640px) { .settings-grid { grid-template-columns: 1fr; } }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    /* Fixed Non-Overlapping Bottom Tab Bar (Mobile & Desktop Friendly) */
+    .bottom-nav {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px;
+    }
+    .bottom-nav-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: 0.15s;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .nav-count {
+      font-size: 10px;
+      opacity: 0.85;
+      margin-left: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER (Never covered) -->
+    <header>
+      <div class="brand">
+        <div class="brand-mark">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">SuaraKita</div>
+          <div class="brand-sub">Studio Suara Sederhana</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="status-pill" id="hwBadge">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+          <span id="hwText">Menghubungkan...</span>
+        </span>
+        <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Ganti Tema">
+          <svg class="ico" id="themeIcon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE BODY -->
+    <main>
+      <div class="inner">
+        <!-- TAB 1: BUAT SUARA -->
+        <section class="tab-pane active" id="pane-buat">
+          <div class="empty-banner" id="emptyVoiceBanner" style="display:none;">
+            <div style="font-size:13px;">
+              <strong>Belum ada suara tersimpan.</strong> Rekam suaramu dulu (15 detik – 2 menit) agar bisa mulai membuat audio.
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openMainTab('suara')">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              Rekam Suara Sekarang
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="voice-bar">
+              <div class="voice-bar-left">
+                <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <select id="activeVoiceSelect" onchange="onSelectVoiceDropdown()"></select>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="openMainTab('suara')">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Rekam Baru
+              </button>
+            </div>
+
+            <div class="chip-row">
+              <span class="subtle" style="margin-right:2px;">Contoh:</span>
+              <button class="chip" onclick="applyTemplate('dongeng')">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                Dongeng
+              </button>
+              <button class="chip" onclick="applyTemplate('guru')">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                Materi Guru
+              </button>
+              <button class="chip" onclick="applyTemplate('konten')">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+                Narasi
+              </button>
+              <button class="chip" onclick="applyTemplate('keluarga')">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                Keluarga
+              </button>
+            </div>
+
+            <div class="chip-row">
+              <span class="subtle" style="margin-right:2px;">Suasana:</span>
+              <button class="chip" onclick="insertTag('[excited] ')">Ceria</button>
+              <button class="chip" onclick="insertTag('[calm] ')">Tenang</button>
+              <button class="chip" onclick="insertTag('[whisper] ')">Berbisik</button>
+              <button class="chip" onclick="insertTag('[dramatic] ')">Dramatis</button>
+              <button class="chip" onclick="insertTag('[pause] ')">Jeda</button>
+              <button class="chip" onclick="insertTag('[slow] ')">Pelan</button>
+            </div>
+
+            <textarea id="scriptInput" placeholder="Tulis cerita atau naskah di sini..."></textarea>
+
+            <div class="editor-footer">
+              <span id="charCounter" class="subtle">0 kata • Estimasi 0 dtk</span>
+              <button class="btn btn-primary" id="generateBtn" onclick="startGenerate()">
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                Buat Suara
+              </button>
+            </div>
+
+            <div class="progress-box" id="progressBox">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;">
+                <span id="progressMsg">Menyiapkan suara...</span>
+                <span id="progressPct">8%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+
+            <div class="result-card" id="resultCard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong id="resultTitle" style="font-size:14px;">Suara siap didengarkan</strong>
+                <span id="resultMeta" class="subtle"></span>
+              </div>
+              <audio id="mainAudio" controls></audio>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a id="dlMp3" class="btn btn-primary btn-sm" download>
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Simpan MP3
+                </a>
+                <a id="dlWav" class="btn btn-outline btn-sm" download>Simpan WAV</a>
+                <button class="btn btn-outline btn-sm" onclick="shareLatestAudio()">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                  Bagikan
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SUARAKU (REKAM HINGGA 2 MENIT & SIMPAN) -->
+        <section class="tab-pane" id="pane-suara">
+          <div class="two-col">
+            <div class="card">
+              <h2>Rekam atau Tambah Suara</h2>
+              <p class="subtle">Rekam suaramu 15 detik hingga 2 menit di tempat tenang, lalu simpan.</p>
+
+              <div class="sub-tabs">
+                <button class="sub-btn active" id="tabRec" onclick="switchVoiceTab('rec')">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  Rekam Mikrofon
+                </button>
+                <button class="sub-btn" id="tabFile" onclick="switchVoiceTab('file')">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Unggah File
+                </button>
+              </div>
+
+              <div style="margin-bottom:10px;">
+                <label>Nama Suara</label>
+                <input type="text" id="voiceName" placeholder="Contoh: Suaraku, Suara Ibu, Pak Guru" />
+              </div>
+
+              <div id="paneRec">
+                <label>Teks Panduan Baca (bebas berhenti kapan saja, target maks 2 menit)</label>
+                <div class="guide-box">
+                  Halo, ini adalah rekaman suara saya untuk SuaraKita. Saya berbicara dengan nada santai, jernih, dan alami seperti sedang bercerita kepada sahabat dekat.<br/><br/>
+                  Di sebuah pagi yang cerah, udara terasa sejuk dan matahari perlahan naik dari balik bukit. Banyak cerita indah yang bisa kita bagikan lewat suara yang hangat — mulai dari dongeng sebelum tidur, materi belajar untuk murid, hingga pesan kebaikan untuk keluarga.<br/><br/>
+                  Ketika kita bercerita dengan tulus, setiap kalimat sederhana bisa menjadi penyemangat bagi orang lain yang mendengarkannya. Terima kasih sudah mendengarkan suara saya hari ini.
+                </div>
+
+                <div class="rec-timer-row">
+                  <span id="recStatusText">Siap merekam</span>
+                  <strong id="recClock">00:00 / 02:00</strong>
+                </div>
+                <div class="rec-bar-track"><div class="rec-bar-fill" id="recBarFill"></div></div>
+
+                <button class="btn btn-record" id="recBtn" onclick="toggleRecord()">
+                  <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+                  Mulai Rekam Suara
+                </button>
+
+                <div id="recPreviewWrap" style="display:none;margin-top:10px;">
+                  <label>Pratinjau Rekaman</label>
+                  <audio id="recPreview" controls style="width:100%;height:34px;"></audio>
+                </div>
+              </div>
+
+              <div id="paneFile" style="display:none;">
+                <label>Pilih File Audio (MP3 / WAV / M4A)</label>
+                <input type="file" id="voiceFile" accept="audio/*" style="width:100%;padding:10px;border:1px dashed var(--border);border-radius:10px;background:var(--bg);" />
+              </div>
+
+              <label class="consent-box">
+                <input type="checkbox" id="ethicsConsent" checked />
+                <span>Saya menyatakan ini adalah <strong>suara saya sendiri</strong> atau digunakan atas izin pemiliknya.</span>
+              </label>
+
+              <button class="btn btn-primary" style="width:100%;" id="saveVoiceBtn" onclick="saveVoice()">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Simpan Suara
+              </button>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h2>Suara Tersimpan</h2>
+                <span id="voiceCount" class="subtle">0 suara</span>
+              </div>
+              <div class="list-wrap" id="voiceList">
+                <div class="subtle">Belum ada suara. Mulai rekam suaramu di sebelah kiri.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: RIWAYAT -->
+        <section class="tab-pane" id="pane-riwayat">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div>
+                <h2>Riwayat Audio</h2>
+                <p class="subtle">Semua suara yang sudah kamu buat tersimpan di sini.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="loadHistory()">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                Segarkan
+              </button>
+            </div>
+            <div class="list-wrap" id="historyList">
+              <div class="subtle">Belum ada riwayat audio.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PENGATURAN -->
+        <section class="tab-pane" id="pane-atur">
+          <div class="card">
+            <h2>Pengaturan Suara & Server</h2>
+            <p class="subtle">Atur kecepatan, bahasa, atau sambungkan ke server AI jarak jauh.</p>
+
+            <div class="settings-grid">
+              <div>
+                <label>Model AI</label>
+                <select id="modelSelect"></select>
+              </div>
+              <div>
+                <label>Bahasa</label>
+                <select id="langSelect">
+                  <option value="Auto" selected>Otomatis (Indonesia / Campuran)</option>
+                  <option value="Indonesian">Bahasa Indonesia</option>
+                  <option value="English">English</option>
+                  <option value="Japanese">Japanese</option>
+                  <option value="Korean">Korean</option>
+                </select>
+              </div>
+              <div>
+                <label>Kecepatan Bicara: <span id="speedVal">1.00x</span></label>
+                <input type="range" id="speedSlider" min="0.8" max="1.25" step="0.05" value="1.0" oninput="speedVal.textContent=Number(this.value).toFixed(2)+'x'" />
+              </div>
+              <div>
+                <label>Ekspresi Suara: <span id="tempVal">0.70</span></label>
+                <input type="range" id="tempSlider" min="0.3" max="1.1" step="0.05" value="0.7" oninput="tempVal.textContent=Number(this.value).toFixed(2)" />
+              </div>
+              <div>
+                <label>Jeda Antar Kalimat: <span id="pauseVal">0.25 dtk</span></label>
+                <input type="range" id="pauseSlider" min="0.05" max="1.0" step="0.05" value="0.25" oninput="pauseVal.textContent=Number(this.value).toFixed(2)+' dtk'" />
+              </div>
+              <div>
+                <label>Alamat Server AI (Opsional untuk Android)</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="text" id="apiBaseInput" placeholder="Kosongkan untuk server lokal" />
+                  <button class="btn btn-primary btn-sm" onclick="saveApiBase()">Simpan</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;font-size:13px;">
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500;"><input type="checkbox" id="xVectorOnly" checked /> Mode Cepat (Tanpa transkrip)</label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500;"><input type="checkbox" id="stripTags" checked /> Sembunyikan tag [...] saat dibaca</label>
+            </div>
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="subtle">SuaraKita v2.1</span>
+              <a href="/privacy" target="_blank" style="font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:600;">Kebijakan Privasi & Etika Suara</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FIXED NON-OVERLAPPING BOTTOM TAB BAR -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-btn active" id="nav-buat" onclick="openMainTab('buat')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Buat Suara</span>
+        </button>
+        <button class="nav-btn" id="nav-suara" onclick="openMainTab('suara')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Suaraku<span class="nav-count" id="voiceBadge">(0)</span></span>
+        </button>
+        <button class="nav-btn" id="nav-riwayat" onclick="openMainTab('riwayat')">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Riwayat<span class="nav-count" id="historyBadge">(0)</span></span>
+        </button>
+        <button class="nav-btn" id="nav-atur" onclick="openMainTab('atur')">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>Pengaturan</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const MAX_REC_SECONDS = 120; // 2 menit penuh
+    const TEMPLATES = {
+      dongeng: '[calm] Di sebuah desa yang tenang di kaki gunung, hiduplah seekor kunang-kunang kecil bernama Lumi. [pause] Setiap malam, Lumi selalu ragu apakah cahayanya cukup terang. [excited] Namun malam itu, ia belajar bahwa cahaya sekecil apa pun tetap sangat berarti.',
+      guru: '[excited] Halo anak-anak hebat! [pause] Hari ini kita akan belajar bersama dengan cara yang seru dan mudah dipahami. [calm] Coba perhatikan di sekitar kita, ilmu pengetahuan selalu hadir dalam kehidupan sehari-hari.',
+      konten: '[dramatic] Pernahkah kamu merasa satu kalimat sederhana bisa mengubah hari seseorang? [pause] [calm] Kadang yang kita butuhkan bukanlah suara paling keras, melainkan cerita paling tulus dari hati.',
+      keluarga: '[calm] Terima kasih sudah selalu ada dan menjadi rumah paling hangat untuk pulang. [pause] [excited] Semoga sehat selalu dan hari-harimu penuh kebahagiaan.'
+    };
+
+    let voicesCache = [];
+    let selectedVoiceId = null;
+    let pollTimer = null;
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recordedBlob = null;
+    let recInterval = null;
+    let recSeconds = 0;
+    let latestAudioUrl = '';
+
+    function fmtClock(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function openMainTab(name) {
+      for (const t of ['buat', 'suara', 'riwayat', 'atur']) {
+        document.getElementById('nav-' + t).classList.toggle('active', t === name);
+        document.getElementById('pane-' + t).classList.toggle('active', t === name);
+      }
+      document.querySelector('main').scrollTop = 0;
+    }
+
+    function getApiBase() { return (localStorage.getItem('suarakita_api_base') || '').replace(/\/$/, ''); }
+    function apiUrl(path) { return getApiBase() + path; }
+    function saveApiBase() {
+      const val = document.getElementById('apiBaseInput').value.trim().replace(/\/$/, '');
+      localStorage.setItem('suarakita_api_base', val);
+      alert(val ? 'Server AI diatur ke: ' + val : 'Kembali ke server lokal bawaan.');
+      loadStatus(); loadVoices(); loadHistory();
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      localStorage.setItem('suarakita_theme', isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').innerHTML = isDark
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+        : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+    }
+    if (localStorage.getItem('suarakita_theme') === 'dark') toggleTheme();
+    document.getElementById('apiBaseInput').value = getApiBase();
+
+    function switchVoiceTab(tab) {
+      document.getElementById('tabRec').classList.toggle('active', tab === 'rec');
+      document.getElementById('tabFile').classList.toggle('active', tab === 'file');
+      document.getElementById('paneRec').style.display = tab === 'rec' ? 'block' : 'none';
+      document.getElementById('paneFile').style.display = tab === 'file' ? 'block' : 'none';
+    }
+
+    async function toggleRecord() {
+      const btn = document.getElementById('recBtn');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        clearInterval(recInterval);
+        btn.classList.remove('recording');
+        btn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg> Rekam Ulang';
+        document.getElementById('recStatusText').textContent = `Rekaman selesai (${fmtClock(recSeconds)}) — siap disimpan`;
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        recordedBlob = null;
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          recordedBlob = new Blob(recChunks, { type: 'audio/webm' });
+          document.getElementById('recPreview').src = URL.createObjectURL(recordedBlob);
+          document.getElementById('recPreviewWrap').style.display = 'block';
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        recSeconds = 0;
+        document.getElementById('recClock').textContent = `00:00 / ${fmtClock(MAX_REC_SECONDS)}`;
+        document.getElementById('recBarFill').style.width = '0%';
+        document.getElementById('recStatusText').textContent = 'Sedang merekam...';
+        btn.classList.add('recording');
+        btn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Berhenti Merekam';
+        recInterval = setInterval(() => {
+          recSeconds++;
+          document.getElementById('recClock').textContent = `${fmtClock(recSeconds)} / ${fmtClock(MAX_REC_SECONDS)}`;
+          document.getElementById('recBarFill').style.width = `${Math.min(100, (recSeconds / MAX_REC_SECONDS) * 100)}%`;
+          if (recSeconds >= MAX_REC_SECONDS) toggleRecord();
+        }, 1000);
+      } catch {
+        alert('Mikrofon tidak dapat diakses. Izinkan mikrofon atau gunakan tab "Unggah File".');
+      }
+    }
+
+    async function saveVoice() {
+      if (!document.getElementById('ethicsConsent').checked) { alert('Centang persetujuan etika suara dulu.'); return; }
+      const isRec = document.getElementById('tabRec').classList.contains('active');
+      const name = document.getElementById('voiceName').value.trim();
+      const fileInput = document.getElementById('voiceFile');
+      let uploadFile = null;
+      if (isRec) {
+        if (!recordedBlob) { alert('Rekam suaramu dulu ya.'); return; }
+        uploadFile = new File([recordedBlob], 'rekaman_suara.webm', { type: 'audio/webm' });
+      } else {
+        if (!fileInput.files.length) { alert('Pilih file audio dulu ya.'); return; }
+        uploadFile = fileInput.files[0];
+      }
+
+      const btn = document.getElementById('saveVoiceBtn');
+      btn.disabled = true; btn.textContent = 'Menyimpan suara...';
+      try {
+        const fd = new FormData();
+        fd.append('name', name || 'Suaraku');
+        fd.append('ref_text', '');
+        fd.append('file', uploadFile);
+        const res = await fetch(apiUrl('/api/voices'), { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Gagal menyimpan');
+        selectedVoiceId = data.voice.id;
+        document.getElementById('voiceName').value = '';
+        fileInput.value = ''; recordedBlob = null;
+        document.getElementById('recPreviewWrap').style.display = 'none';
+        document.getElementById('recBarFill').style.width = '0%';
+        document.getElementById('recClock').textContent = `00:00 / ${fmtClock(MAX_REC_SECONDS)}`;
+        document.getElementById('recStatusText').textContent = 'Siap merekam';
+        await loadVoices();
+        openMainTab('buat');
+      } catch (e) { alert('Kendala: ' + e.message); }
+      finally { btn.disabled = false; btn.innerHTML = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Simpan Suara'; }
+    }
+
+    const scriptInput = document.getElementById('scriptInput');
+    scriptInput.addEventListener('input', updateCounter);
+    function updateCounter() {
+      const txt = scriptInput.value.replace(/\[[^\]]+\]/g, '').trim();
+      const words = txt ? txt.split(/\s+/).length : 0;
+      const estSec = Math.round(words / 2.3);
+      const est = estSec >= 60 ? `${Math.floor(estSec/60)} mnt ${estSec%60} dtk` : `${estSec} dtk`;
+      document.getElementById('charCounter').textContent = `${words} kata • Estimasi ${est}`;
+    }
+    function applyTemplate(k) { scriptInput.value = TEMPLATES[k] || ''; updateCounter(); }
+    function insertTag(tag) {
+      const s = scriptInput.selectionStart, e = scriptInput.selectionEnd;
+      scriptInput.value = scriptInput.value.slice(0, s) + tag + scriptInput.value.slice(e);
+      scriptInput.focus(); scriptInput.selectionStart = scriptInput.selectionEnd = s + tag.length;
+      updateCounter();
+    }
+
+    function onSelectVoiceDropdown() {
+      selectedVoiceId = document.getElementById('activeVoiceSelect').value || null;
+      renderVoices();
+    }
+
+    async function loadStatus() {
+      try {
+        const res = await fetch(apiUrl('/api/status'));
+        const data = await res.json();
+        const hw = data.hardware;
+        document.getElementById('hwText').textContent = hw.cuda_available ? `Siap • GPU ${hw.vram_gb} GB` : 'Siap • CPU';
+        const sel = document.getElementById('modelSelect');
+        sel.innerHTML = '';
+        for (const m of data.models) {
+          const opt = document.createElement('option');
+          opt.value = m.id; opt.textContent = m.label;
+          sel.appendChild(opt);
+        }
+      } catch { document.getElementById('hwText').textContent = 'Server offline'; }
+    }
+
+    async function loadVoices() {
+      try {
+        const res = await fetch(apiUrl('/api/voices'));
+        const data = await res.json();
+        voicesCache = data.voices || [];
+        if (!selectedVoiceId || !voicesCache.some(v => v.id === selectedVoiceId)) {
+          selectedVoiceId = voicesCache.length ? voicesCache[0].id : null;
+        }
+        renderVoices();
+      } catch {}
+    }
+
+    function renderVoices() {
+      document.getElementById('voiceBadge').textContent = `(${voicesCache.length})`;
+      document.getElementById('voiceCount').textContent = `${voicesCache.length} suara`;
+      document.getElementById('emptyVoiceBanner').style.display = voicesCache.length ? 'none' : 'flex';
+
+      const sel = document.getElementById('activeVoiceSelect');
+      sel.innerHTML = '';
+      if (!voicesCache.length) {
+        sel.innerHTML = '<option value="">Belum ada suara — klik Rekam Baru</option>';
+      } else {
+        for (const v of voicesCache) {
+          const opt = document.createElement('option');
+          opt.value = v.id;
+          opt.textContent = `${v.name} (${Math.round(v.duration_sec)} dtk)`;
+          if (v.id === selectedVoiceId) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      }
+
+      const list = document.getElementById('voiceList');
+      if (!voicesCache.length) {
+        list.innerHTML = '<div class="subtle">Belum ada suara tersimpan. Rekam suaramu dulu (15 detik – 2 menit) di sebelah kiri.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      for (const v of voicesCache) {
+        const div = document.createElement('div');
+        div.className = 'item-card' + (v.id === selectedVoiceId ? ' active' : '');
+        div.style.cursor = 'pointer';
+        div.onclick = () => { selectedVoiceId = v.id; renderVoices(); };
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:13.5px;">${escapeHtml(v.name)}</strong>
+            <button class="btn btn-danger-outline btn-sm" onclick="event.stopPropagation(); deleteVoice('${v.id}')">Hapus</button>
+          </div>
+          <div class="subtle">Durasi rekaman: ${fmtClock(Math.round(v.duration_sec))}</div>
+          <div onclick="event.stopPropagation()"><audio controls src="${apiUrl('/voices-audio/' + v.filename)}"></audio></div>
+        `;
+        list.appendChild(div);
+      }
+    }
+
+    async function deleteVoice(id) {
+      if (!confirm('Hapus sampel suara ini?')) return;
+      await fetch(apiUrl(`/api/voices/${id}`), { method: 'DELETE' });
+      await loadVoices();
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch(apiUrl('/api/history'));
+        const data = await res.json();
+        const items = data.history || [];
+        document.getElementById('historyBadge').textContent = `(${items.length})`;
+        const list = document.getElementById('historyList');
+        if (!items.length) {
+          list.innerHTML = '<div class="subtle">Belum ada riwayat audio.</div>';
+          return;
+        }
+        list.innerHTML = '';
+        for (const h of items) {
+          const aUrl = apiUrl(h.mp3_url || h.wav_url);
+          const div = document.createElement('div');
+          div.className = 'item-card';
+          div.innerHTML = `
+            <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+              <strong style="font-size:13.5px;">${escapeHtml(h.voice_name)}</strong>
+              <span class="subtle">${h.duration_sec} dtk</span>
+            </div>
+            <div class="subtle">${escapeHtml(h.text_preview)}</div>
+            <audio controls src="${aUrl}"></audio>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              ${h.mp3_url ? `<a class="btn btn-outline btn-sm" href="${apiUrl(h.mp3_url)}" download>Simpan MP3</a>` : ''}
+              <a class="btn btn-outline btn-sm" href="${apiUrl(h.wav_url)}" download>Simpan WAV</a>
+            </div>
+          `;
+          list.appendChild(div);
+        }
+      } catch {}
+    }
+
+    async function startGenerate() {
+      const text = scriptInput.value.trim();
+      if (!text) { alert('Tulis cerita atau pilih contoh dulu ya.'); return; }
+      const modelId = document.getElementById('modelSelect').value || 'Qwen/Qwen3-TTS-12Hz-0.6B-Base';
+      const isCustom = modelId.toLowerCase().includes('indonesian') || modelId.toLowerCase().includes('customvoice');
+      if (!isCustom && !selectedVoiceId) {
+        alert('Rekam dan simpan suaramu dulu di tab Suaraku.');
+        openMainTab('suara');
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true; btn.textContent = 'Memproses...';
+      const pBox = document.getElementById('progressBox');
+      pBox.classList.add('show');
+      document.getElementById('progressMsg').textContent = 'Menyiapkan studio suara...';
+      document.getElementById('progressPct').textContent = '8%';
+      document.getElementById('progressFill').style.width = '8%';
+
+      try {
+        const res = await fetch(apiUrl('/api/generate'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text, model_id: modelId, voice_id: selectedVoiceId,
+            language: document.getElementById('langSelect').value,
+            x_vector_only: document.getElementById('xVectorOnly').checked,
+            strip_tags: document.getElementById('stripTags').checked,
+            apply_tag_dynamics: true,
+            speed: parseFloat(document.getElementById('speedSlider').value),
+            pause_sec: parseFloat(document.getElementById('pauseSlider').value),
+            temperature: parseFloat(document.getElementById('tempSlider').value),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Gagal memulai');
+        pollJob(data.job_id);
+      } catch (e) {
+        alert('Kendala: ' + e.message);
+        resetGenBtn();
+        pBox.classList.remove('show');
+      }
+    }
+
+    function resetGenBtn() {
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg> Buat Suara';
+    }
+
+    function pollJob(jobId) {
+      clearInterval(pollTimer);
+      const startedAt = Date.now();
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(apiUrl(`/api/jobs/${jobId}`));
+          if (res.status === 404) {
+            clearInterval(pollTimer); resetGenBtn();
+            document.getElementById('progressBox').classList.remove('show');
+            return;
+          }
+          const job = await res.json();
+          const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+          const pct = Math.max(8, Math.min(100, Math.round((job.progress / Math.max(1, job.total)) * 100)));
+          document.getElementById('progressMsg').textContent = `${job.message || 'Memproses...'} (${elapsed} dtk)`;
+          document.getElementById('progressPct').textContent = `${pct}%`;
+          document.getElementById('progressFill').style.width = `${pct}%`;
+
+          if (job.status === 'done') {
+            clearInterval(pollTimer);
+            const r = job.result;
+            latestAudioUrl = apiUrl(r.mp3_url || r.wav_url);
+            document.getElementById('resultCard').classList.add('show');
+            document.getElementById('resultTitle').textContent = `Suara "${r.voice_name}" siap`;
+            document.getElementById('resultMeta').textContent = `${r.duration_sec} detik`;
+            const audioEl = document.getElementById('mainAudio');
+            audioEl.src = latestAudioUrl; audioEl.play().catch(() => {});
+            const dlMp3 = document.getElementById('dlMp3');
+            if (r.mp3_url) { dlMp3.style.display = 'inline-flex'; dlMp3.href = apiUrl(r.mp3_url); }
+            else { dlMp3.style.display = 'none'; }
+            document.getElementById('dlWav').href = apiUrl(r.wav_url);
+            resetGenBtn();
+            loadHistory();
+          } else if (job.status === 'error') {
+            clearInterval(pollTimer);
+            alert('Terjadi kendala: ' + job.error);
+            resetGenBtn();
+          }
+        } catch {}
+      }, 900);
+    }
+
+    async function shareLatestAudio() {
+      if (!latestAudioUrl) return;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Audio dari SuaraKita', text: 'Dengarkan cerita dari SuaraKita.', url: latestAudioUrl }); return; }
+        catch {}
+      }
+      navigator.clipboard?.writeText(latestAudioUrl);
+      alert('Link audio disalin, atau klik Simpan MP3 untuk dibagikan.');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    loadStatus(); loadVoices(); loadHistory();
+  </script>
+</body>
+</html>
