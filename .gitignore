@@ -1,0 +1,31 @@
+# Python virtual environment & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Personal voice samples & generated outputs (jangan ikut ter-upload ke GitHub!)
+voices/*
+!voices/.gitkeep
+outputs/*
+!outputs/.gitkeep
+*.wav
+*.mp3
+*.m4a
+*.ogg
+
+# Android / Node build artifacts & private release keystores
+android-app/node_modules/
+android-app/android/
+releases/
+*.jks
+*.keystore
+*.apk
+*.aab
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.env

@@ -1,0 +1,10 @@
+qwen-tts
+torch
+torchaudio
+soundfile
+numpy
+fastapi
+uvicorn[standard]
+python-multipart
+huggingface_hub
+pywebview
